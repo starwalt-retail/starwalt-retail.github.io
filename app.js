@@ -13,7 +13,21 @@ const img=p=>`https://images.unsplash.com/${p.img}?auto=format&fit=crop&w=700&q=
 let state;try{state=JSON.parse(localStorage.getItem('starwalt-retail-v1'))}catch{}state={cart:[],wish:[],orders:[],compare:[],...state};let category='All',wishOnly=false,activeTab='Overview',discount=false,previousFocus;
 const persist=()=>{try{localStorage.setItem('starwalt-retail-v1',JSON.stringify(state))}catch{}$('#cartCount').textContent=state.cart.reduce((s,x)=>s+x.qty,0);$('#wishCount').textContent=state.wish.length};
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
-function modal(html){previousFocus=document.activeElement;$('#panelContent').innerHTML=html;$('#overlay').hidden=false;document.body.style.overflow='hidden';$('#close').focus()}
+function modal(html){
+  previousFocus=document.activeElement;
+  const content=$('#panelContent'),panel=$('#panel');
+  content.innerHTML=html;
+  const heading=content.querySelector('h2');
+  if(heading){
+    heading.id='retail-dialog-title';
+    panel.setAttribute('aria-labelledby',heading.id);
+  }else{
+    panel.removeAttribute('aria-labelledby');
+  }
+  $('#overlay').hidden=false;
+  document.body.style.overflow='hidden';
+  $('#close').focus();
+}
 function close(){ $('#overlay').hidden=true;document.body.style.overflow='';previousFocus?.focus() }
 $('#close').onclick=close;$('#overlay').onclick=e=>{if(e.target===$('#overlay'))close()};document.addEventListener('keydown',e=>{if($('#overlay').hidden)return;if(e.key==='Escape')close();if(e.key==='Tab'){const list=[...$('#panel').querySelectorAll('button,a,input,select')].filter(el=>!el.disabled);if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus()}}});
 function render(){ $('#categories').innerHTML=['All','Living','Lifestyle','Fashion','Electronics'].map(c=>`<button class="${category===c?'active':''}" data-filter="${c}">${c==='All'?'All products':c}</button>`).join('');let list=products.filter(p=>(category==='All'||p.cat===category)&&p.name.toLowerCase().includes($('#search').value.toLowerCase())&&(!wishOnly||state.wish.includes(p.id)));const sort=$('#sort').value;if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));$('#productCount').textContent=`${list.length} curated finds${wishOnly?' · Wishlist':''}`;$('#empty').hidden=!!list.length;$('#products').innerHTML=list.map(p=>`<article><div class="product-image"><a href="#product-${p.id}" data-detail="${p.id}"><img loading="lazy" src="${img(p)}" alt="${p.name}"></a>${p.tag?`<span class="tag">${p.tag}</span>`:''}<button class="heart" data-wish="${p.id}" aria-label="Save ${p.name}" aria-pressed="${state.wish.includes(p.id)}">${state.wish.includes(p.id)?'♥':'♡'}</button></div><div class="product-name"><button data-detail="${p.id}">${p.name}</button><span>${money(p.price)}</span></div><div class="product-meta"><span>${p.cat} collection</span><button data-compare="${p.id}" style="padding:0;font-size:12px">${state.compare.includes(p.id)?'✓ Compare':'＋ Compare'}</button></div><button class="add" data-add="${p.id}">Add to bag</button></article>`).join('');persist()}
