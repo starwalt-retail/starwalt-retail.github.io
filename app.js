@@ -14,7 +14,7 @@ let state;try{state=JSON.parse(localStorage.getItem('starwalt-retail-v1'))}catch
 const persist=()=>{try{localStorage.setItem('starwalt-retail-v1',JSON.stringify(state))}catch{}$('#cartCount').textContent=state.cart.reduce((s,x)=>s+x.qty,0);$('#wishCount').textContent=state.wish.length};
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 function modal(html){
-  previousFocus=document.activeElement;
+  if ($('#overlay').hidden) previousFocus = document.activeElement;
   const content=$('#panelContent'),panel=$('#panel');
   content.innerHTML=html;
   const heading=content.querySelector('h2');
